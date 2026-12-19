@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import statistics as st
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 
@@ -79,7 +79,6 @@ def main():
             row.append(f"{sum(hit(qs[r['id']], r['results'], 10) for r in rs)}/{len(rs)}")
         print(f"{c:14} " + " ".join(f"{x:>10}" for x in row))
     print("\nfailures (by provider and type; --show-failures lists each)")
-    from collections import Counter
     fc = Counter((r["provider"], r["error"].split(":")[0]) for r in recs if not r["ok"])
     for (p, kind), c in sorted(fc.items()):
         print(f"  {p:10} {kind:18} {c}")

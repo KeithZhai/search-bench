@@ -1,9 +1,10 @@
 """Run a query set against providers and save every raw response.
 
-usage: python run.py queries/pilot.jsonl parallel exa keenable firecrawl ddg_google [--k 10] [--gap 1.5]
+usage: python run.py queries/v1.jsonl exa keenable [--gap 1.5] [--limit N] [--tag a]
 
-One thread per provider; queries go to each provider in order with a fixed gap,
-so no provider is hammered. Output: results/<run_id>.jsonl, one line per (provider, query).
+One thread per provider, same seeded order for all, fixed gap between calls. Rate-limit refusals are
+waited out (--rl-pause, up to --max-wait) instead of scored as misses. Paid providers (providers.PAID)
+get no warm-up and no retry. Output: results/<run_id>.jsonl, one line per (provider, query).
 """
 from __future__ import annotations
 
