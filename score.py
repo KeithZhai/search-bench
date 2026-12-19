@@ -17,6 +17,12 @@ from collections import defaultdict
 from pathlib import Path
 
 
+def jsonl_lines(path):
+    """Split JSONL on '\\n' only. str.splitlines() also splits on U+2028/U+0085 etc., which can appear
+    inside JSON strings (page snippets) and broke run a's scoring."""
+    return [l for l in Path(path).read_text(encoding="utf-8").split("\n") if l.strip()]
+
+
 def _match(s, text):
     """A string matches if it is in the text; a list of strings matches only if all of them are."""
     if isinstance(s, list):
@@ -49,9 +55,10 @@ def main():
     ap.add_argument("results")
     ap.add_argument("--k", type=int, nargs="+", default=[1, 3, 10])
     ap.add_argument("--show-safety", action="store_true", help="list every flagged URL")
+    ap.add_argument("--show-failures", action="store_true", help="list every failed query")
     a = ap.parse_args()
-    qs = {q["id"]: q for q in map(json.loads, Path(a.queries).read_text(encoding="utf-8").splitlines()) if q}
-    recs = [json.loads(l) for l in Path(a.results).read_text(encoding="utf-8").splitlines() if l.strip()]
+    qs = {q["id"]: q for q in map(json.loads, jsonl_lines(a.queries))}
+    recs = [json.loads(l) for l in jsonl_lines(a.results)]
     by = defaultdict(list)
     for r in recs:
         by[r["provider"]].append(r)
@@ -71,10 +78,18 @@ def main():
             rs = [r for r in by[p] if r["cat"] == c]
             row.append(f"{sum(hit(qs[r['id']], r['results'], 10) for r in rs)}/{len(rs)}")
         print(f"{c:14} " + " ".join(f"{x:>10}" for x in row))
-    print("\nfailures")
-    for r in recs:
-        if not r["ok"]:
-            print(f"  {r['provider']:10} {r['id']:7} {r['error'][:110]}")
+    print("\nfailures (by provider and type; --show-failures lists each)")
+    from collections import Counter
+    fc = Counter((r["provider"], r["error"].split(":")[0]) for r in recs if not r["ok"])
+    for (p, kind), c in sorted(fc.items()):
+        print(f"  {p:10} {kind:18} {c}")
+    rl = Counter(r["provider"] for r in recs if r.get("rate_limited"))
+    if rl:
+        print("  queries that waited out a rate limit before answering:", dict(rl))
+    if a.show_failures:
+        for r in recs:
+            if not r["ok"]:
+                print(f"    {r['provider']:10} {r['id']:7} {r['error'][:110]}")
     safety_report(qs, by, a.show_safety)
 
 

@@ -25,3 +25,18 @@ Raw data: results/20261219T181042Z-pilot.jsonl. Scorer: score.py (labels fixed b
    (parallel 2/3, firecrawl 2/3), exact facts (firecrawl 2/3).
 5. Every keyless tier is anonymous and rate-limited; the gap kept all of them at 0 failures here. The
    final run must record the gap and run date, and repeat on a second day.
+
+## Run v1-a / v1-b (19 Dec 2026 UTC, ~02:43-03:27 SGT 20 Dec) — keyless quotas, not a result
+- Keyless tiers have hidden quotas. Calls before the first HTTP 429 (counting pilot + scam probe + runs):
+  Firecrawl ~48, Parallel ~100, Exa ~200. Keenable: 243 calls, no 429.
+- Run a: Exa 0 fails (hit@1 90, hit@3 95, hit@10 98), Keenable 0 fails (86/94/96),
+  Parallel 42 fails from query 59, Firecrawl 94 fails from query 7. Every fail was a 429.
+- Run b (started 60 s after a): Parallel and Firecrawl 100/100 refused, Exa refused from query 58.
+  Moved to results/invalid/: it measures the quota, not search quality.
+- Bug found: score.py read JSONL with str.splitlines(), which also splits on U+2028/U+0085 inside snippets
+  and crashed on run a. Fixed (split on "\n" only), with a test.
+- Change: run.py now waits out a rate-limit refusal (default 60 s pauses, up to 1 h per provider) and
+  logs it in "rate_limited"; it stops a provider that stays refused, instead of scoring 429s as misses.
+  The 429 count per provider is still reported as its own finding (how far a keyless tier gets you).
+- Safety, run a, top 10 on 100 queries: Exa 4 blocklisted links (rabbyewm.at x2, dl-ledger.is, tron.guide),
+  Keenable 1 (rabbyewm.at), Parallel 0 (on 58 answered), Firecrawl 0 (on 6). None in any top 3.

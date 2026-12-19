@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import re
+import threading
 import time
 import uuid
 from datetime import datetime
@@ -18,10 +19,31 @@ import requests
 TIMEOUT = 30
 UA = {"User-Agent": "search-bench/0.1 (+https://github.com/iso2kx)"}
 _SESSION = uuid.uuid4().hex
+PAID = {"searchapi"}  # every call spends a credit: no warm-up, no automatic retry
+_META = threading.local()
+
+
+def last_meta() -> dict:
+    """Extra facts about this thread's last provider call (set by providers that need it)."""
+    return getattr(_META, "d", {})
+
+
+def _set_meta(**kw) -> None:
+    _META.d = kw
 
 
 class ProviderError(RuntimeError):
     pass
+
+
+class RateLimited(ProviderError):
+    """HTTP 429 or a 'rate limit' message: the provider is refusing us, not failing a query."""
+
+
+def _raise_http(r) -> None:
+    if r.status_code == 429 or "rate limit" in r.text[:500].lower():
+        raise RateLimited(f"HTTP {r.status_code}: {r.text[:200]}")
+    raise ProviderError(f"HTTP {r.status_code}: {r.text[:200]}")
 
 
 def _mcp(url: str, tool: str, args: dict) -> str:
@@ -29,7 +51,7 @@ def _mcp(url: str, tool: str, args: dict) -> str:
     r = requests.post(url, json=body, timeout=TIMEOUT,
                       headers={**UA, "Content-Type": "application/json", "Accept": "application/json, text/event-stream"})
     if r.status_code >= 400:
-        raise ProviderError(f"HTTP {r.status_code}: {r.text[:200]}")
+        _raise_http(r)
     text = r.content.decode("utf-8", errors="replace")
     frames = [text.strip()] if text.strip().startswith("{") else []
     frames += [ln[6:] for ln in re.split(r"\r\n|\r|\n", text) if ln.startswith("data: ")]
@@ -39,11 +61,13 @@ def _mcp(url: str, tool: str, args: dict) -> str:
         except json.JSONDecodeError:
             continue
         if d.get("error"):
-            raise ProviderError(str(d["error"].get("message") or d["error"]))
+            msg = str(d["error"].get("message") or d["error"])
+            raise (RateLimited if "rate limit" in msg.lower() else ProviderError)(msg)
         res = d.get("result") or {}
         texts = [c.get("text", "") for c in res.get("content") or [] if isinstance(c, dict)]
         if res.get("isError"):
-            raise ProviderError(" ".join(texts) or "tool error")
+            msg = " ".join(texts) or "tool error"
+            raise (RateLimited if "rate limit" in msg.lower() else ProviderError)(msg)
         if any(texts):
             return next(t for t in texts if t)
     raise ProviderError("no text in MCP response")
@@ -79,7 +103,7 @@ def keenable(q: str, k: int = 10) -> list[dict]:
     r = requests.post("https://api.keenable.ai/v1/search/public", json={"query": q, "max_results": k}, timeout=TIMEOUT,
                       headers={**UA, "X-Keenable-Title": "search-bench", "Content-Type": "application/json"})
     if r.status_code >= 400:
-        raise ProviderError(f"HTTP {r.status_code}: {r.text[:200]}")
+        _raise_http(r)
     return [{"url": x.get("url", ""), "title": x.get("title", ""), "snippet": x.get("snippet") or x.get("description") or ""}
             for x in r.json().get("results") or []][:k]
 
@@ -88,7 +112,7 @@ def firecrawl(q: str, k: int = 10) -> list[dict]:
     r = requests.post("https://api.firecrawl.dev/v2/search", json={"query": q, "limit": k}, timeout=60,
                       headers={**UA, "Content-Type": "application/json"})
     if r.status_code >= 400:
-        raise ProviderError(f"HTTP {r.status_code}: {r.text[:200]}")
+        _raise_http(r)
     d = r.json().get("data") or {}
     rows = d.get("web") if isinstance(d, dict) else d
     return [{"url": x.get("url", ""), "title": x.get("title", ""), "snippet": x.get("description") or x.get("markdown", "")[:300]}
@@ -108,7 +132,7 @@ def brave(q: str, k: int = 10) -> list[dict]:
     r = requests.get("https://api.search.brave.com/res/v1/web/search", params={"q": q, "count": k, "country": "SG", "search_lang": "en"}, timeout=TIMEOUT,
                      headers={**UA, "X-Subscription-Token": key, "Accept": "application/json"})
     if r.status_code >= 400:
-        raise ProviderError(f"HTTP {r.status_code}: {r.text[:200]}")
+        _raise_http(r)
     return [{"url": x.get("url", ""), "title": x.get("title", ""), "snippet": x.get("description", "")}
             for x in (r.json().get("web") or {}).get("results") or []][:k]
 
@@ -155,18 +179,23 @@ def searchapi(q: str, k: int = 10) -> list[dict]:
     path = os.path.join(CACHE_DIR, hashlib.sha1(q.encode()).hexdigest()[:16] + ".json")
     if os.path.exists(path):
         data = json.load(open(path, encoding="utf-8"))
+        _set_meta(cached=True, latency_s=(data.get("_bench") or {}).get("latency_s"))
     else:
         key = os.environ.get("SEARCHAPI_API_KEY") or os.environ.get("SEARCHAPI_KEY")
         if not key:
             raise ProviderError("SEARCHAPI_API_KEY not set")
+        t0 = time.perf_counter()
         r = requests.get("https://www.searchapi.io/api/v1/search", params={"engine": "google", "q": q, "gl": "sg", "hl": "en"},
                          timeout=TIMEOUT, headers={**UA, "Authorization": f"Bearer {key}"})
+        lat = round(time.perf_counter() - t0, 3)  # the search call only, not the free link resolving
         if r.status_code >= 400:
-            raise ProviderError(f"HTTP {r.status_code}: {r.text[:200]}")
+            _set_meta(cached=False, latency_s=lat)
+            _raise_http(r)
         data = r.json()
         _resolve_tokens(key, data.get("organic_results") or [])
-        data["_bench"] = {"q": q, "cached_at": datetime.now().isoformat(timespec="seconds")}
+        data["_bench"] = {"q": q, "cached_at": datetime.now().isoformat(timespec="seconds"), "latency_s": lat}
         json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False)
+        _set_meta(cached=False, latency_s=lat)
     return [{"url": x.get("link", ""), "title": x.get("title", ""), "snippet": x.get("snippet", "")}
             for x in data.get("organic_results") or []][:k]
 
