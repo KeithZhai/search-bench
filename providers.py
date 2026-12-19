@@ -5,10 +5,13 @@ so latency and failures are the vendor's own.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
+import time
 import uuid
+from datetime import datetime
 
 import requests
 
@@ -142,14 +145,12 @@ def _resolve_tokens(key: str, rows: list[dict]) -> None:
                 wait = max(wait, int(row.get("retry_after") or 0))
         pending = [r for r in pending if r.get("link_token")]
         if pending:
-            import time
             time.sleep(min(wait, 5))
 
 
 def searchapi(q: str, k: int = 10) -> list[dict]:
     """Google results via SearchApi. Every raw response is cached by query, so a re-run or a re-score
     never spends a second credit (the free tier is 100 searches)."""
-    import hashlib
     os.makedirs(CACHE_DIR, exist_ok=True)
     path = os.path.join(CACHE_DIR, hashlib.sha1(q.encode()).hexdigest()[:16] + ".json")
     if os.path.exists(path):
@@ -164,7 +165,7 @@ def searchapi(q: str, k: int = 10) -> list[dict]:
             raise ProviderError(f"HTTP {r.status_code}: {r.text[:200]}")
         data = r.json()
         _resolve_tokens(key, data.get("organic_results") or [])
-        data["_bench"] = {"q": q, "cached_at": __import__("datetime").datetime.now().isoformat(timespec="seconds")}
+        data["_bench"] = {"q": q, "cached_at": datetime.now().isoformat(timespec="seconds")}
         json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False)
     return [{"url": x.get("link", ""), "title": x.get("title", ""), "snippet": x.get("snippet", "")}
             for x in data.get("organic_results") or []][:k]
