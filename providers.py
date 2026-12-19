@@ -156,7 +156,7 @@ def searchapi(q: str, k: int = 10) -> list[dict]:
     if os.path.exists(path):
         data = json.load(open(path, encoding="utf-8"))
     else:
-        key = os.environ.get("SEARCHAPI_API_KEY")
+        key = os.environ.get("SEARCHAPI_API_KEY") or os.environ.get("SEARCHAPI_KEY")
         if not key:
             raise ProviderError("SEARCHAPI_API_KEY not set")
         r = requests.get("https://www.searchapi.io/api/v1/search", params={"engine": "google", "q": q, "gl": "sg", "hl": "en"},

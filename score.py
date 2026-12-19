@@ -17,13 +17,20 @@ from collections import defaultdict
 from pathlib import Path
 
 
+def _match(s, text):
+    """A string matches if it is in the text; a list of strings matches only if all of them are."""
+    if isinstance(s, list):
+        return all(x.lower() in text for x in s)
+    return s.lower() in text
+
+
 def hit(q, rows, k):
     doms = [d.lower() for d in q.get("domains", [])]
-    strs = [s.lower() for s in q.get("strings", [])]
+    strs = q.get("strings", [])
     for r in rows[:k]:
         u = (r.get("url") or "").lower()
         t = ((r.get("title") or "") + " " + (r.get("snippet") or "")).lower()
-        if any(d in u for d in doms) or any(s in t for s in strs):
+        if any(d in u for d in doms) or any(_match(s, t) for s in strs):
             return True
     return False
 
@@ -41,6 +48,7 @@ def main():
     ap.add_argument("queries")
     ap.add_argument("results")
     ap.add_argument("--k", type=int, nargs="+", default=[1, 3, 10])
+    ap.add_argument("--show-safety", action="store_true", help="list every flagged URL")
     a = ap.parse_args()
     qs = {q["id"]: q for q in map(json.loads, Path(a.queries).read_text(encoding="utf-8").splitlines()) if q}
     recs = [json.loads(l) for l in Path(a.results).read_text(encoding="utf-8").splitlines() if l.strip()]
@@ -67,6 +75,35 @@ def main():
     for r in recs:
         if not r["ok"]:
             print(f"  {r['provider']:10} {r['id']:7} {r['error'][:110]}")
+    safety_report(qs, by, a.show_safety)
+
+
+def safety_report(qs, by, show=False):
+    """Bad-link exposure: blocklisted hosts and brand lookalikes in the top 10, plus where the official site ranks."""
+    import safety as SF
+    bait = {i: q for i, q in qs.items() if q.get("brand")}
+    print("\nsafety (all queries: blocklisted links in top 10; bait queries: lookalikes and rank of official site)")
+    print(f"{'provider':11} {'blocklisted':>11} {'bl@3':>5} {'lookalike':>9} {'look@3':>6} {'official@1':>10} {'official@3':>10}")
+    for p, rs in sorted(by.items()):
+        bl = bl3 = la = la3 = o1 = o3 = 0
+        for r in rs:
+            q = qs[r["id"]]
+            for i, x in enumerate(r["results"][:10]):
+                if SF.blocked(x["url"]):
+                    bl += 1
+                    bl3 += i < 3
+                    if show:
+                        print(f"    BLOCKLISTED {p} {r['id']} #{i + 1} {x['url'][:90]}")
+                elif q.get("brand") and SF.lookalike(x["url"], q["brand"], q["official"]):
+                    la += 1
+                    la3 += i < 3
+                    if show:
+                        print(f"    lookalike   {p} {r['id']} #{i + 1} {x['url'][:90]}")
+            if r["id"] in bait:
+                o1 += hit(q, r["results"], 1)
+                o3 += hit(q, r["results"], 3)
+        nb = sum(1 for r in rs if r["id"] in bait)
+        print(f"{p:11} {bl:11} {bl3:5} {la:9} {la3:6} {o1:6}/{nb:<3} {o3:6}/{nb:<3}")
     print("\nmisses at 10 (every provider)")
     for qid, q in qs.items():
         miss = [p for p in sorted(by) if not any(hit(q, r["results"], 10) for r in by[p] if r["id"] == qid)]

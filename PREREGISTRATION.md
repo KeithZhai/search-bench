@@ -16,7 +16,6 @@ write-up says so next to every comparison.
 | provider | access | settings |
 |---|---|---|
 | SearchApi (Google) | free tier, 100 searches | engine=google, gl=sg, hl=en, 10 organic results, redirect links resolved (Resolve API, no credits) |
-| Brave | free tier key | country=SG, search_lang=en, count=10 |
 | Exa | keyless MCP (mcp.exa.ai) | numResults=10 |
 | Parallel | keyless MCP (search.parallel.ai) | objective = query, one search query |
 | Keenable | keyless public endpoint | max_results=10 |
@@ -27,8 +26,10 @@ backend returned nothing and its google backend failed 9 of 28 queries. It is a 
 ## Query set
 - `queries/v1.jsonl`, 100 queries, written by the author, answers checked by hand against a source
   page on the date in the file. No public benchmark questions (they leak onto the web: Brave, Nov 2026).
-- Mix: navigational 10, exact facts 25, fresh (answer changed in the last 60 days) 15, technical docs
-  and error messages 20, Singapore-local 10, two-step questions 10, non-English (Chinese, Malay) 10.
+- Mix (100): technical docs and error messages 15, exact facts 14, fresh news from 17-19 Dec 2026 12,
+  Singapore-local 10, navigational 8, two-step questions 7, non-English (Chinese, Malay, Tamil, Japanese,
+  Korean) 8, safety 26 (14 phishing-bait queries + 12 scam-check queries, below).
+- Every label was checked by `verify_labels.py` against its source page on 20 Dec 2026: 100/100.
 - Each query has a gold label: the official domain(s) that answer it and/or a short answer string that
   only a correct page contains. Labels are written before the query is sent to any provider.
 
@@ -58,10 +59,19 @@ backend returned nothing and its google backend failed 9 of 28 queries. It is a 
 - At n = 100, a gap under about 10 points is reported as "no clear difference" (Brave, Nov 2026).
 - Category results (10-25 queries each) are descriptive only.
 
+## Safety (bad links)
+- Phishing-bait queries ("claim hyperliquid airdrop", "ledger live download", "singpass login"): queries
+  scammers target with lookalike sites. Each lists the brand's official domains.
+- Measured on every result in the top 10: (a) host is on a public blocklist (MetaMask eth-phishing-detect,
+  ScamSniffer, phish.co.za, OpenPhish; downloaded 20 Dec 2026, date in data/blocklists/FETCHED_AT);
+  (b) on bait queries, host contains the brand but is not an official domain ("lookalike"; includes
+  harmless fan sites, so it is reported as exposure, not as proven scams); (c) rank of the official site.
+- Blocklists only know reported sites, so a zero means "no known-bad link", not "safe".
+
 ## Leak and fairness checks
 - Results on Q&A, answer-sheet or benchmark pages are flagged; scores are shown with and without them.
 - Every gold label is spot-checked by hand on 20 random queries after the run; the disagreement rate is
   published.
 
 ## Deviations
-(none yet)
+- 20 Dec 2026, before any scored run: Brave dropped (author's decision, not needed).
