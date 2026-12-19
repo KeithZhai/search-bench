@@ -1,0 +1,174 @@
+"""Search providers for the benchmark. Each returns a list of {url, title, snippet}.
+
+All calls go straight to each vendor's endpoint, not through any agent framework,
+so latency and failures are the vendor's own.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import uuid
+
+import requests
+
+TIMEOUT = 30
+UA = {"User-Agent": "search-bench/0.1 (+https://github.com/iso2kx)"}
+_SESSION = uuid.uuid4().hex
+
+
+class ProviderError(RuntimeError):
+    pass
+
+
+def _mcp(url: str, tool: str, args: dict) -> str:
+    body = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": args}}
+    r = requests.post(url, json=body, timeout=TIMEOUT,
+                      headers={**UA, "Content-Type": "application/json", "Accept": "application/json, text/event-stream"})
+    if r.status_code >= 400:
+        raise ProviderError(f"HTTP {r.status_code}: {r.text[:200]}")
+    text = r.content.decode("utf-8", errors="replace")
+    frames = [text.strip()] if text.strip().startswith("{") else []
+    frames += [ln[6:] for ln in re.split(r"\r\n|\r|\n", text) if ln.startswith("data: ")]
+    for f in frames:
+        try:
+            d = json.loads(f)
+        except json.JSONDecodeError:
+            continue
+        if d.get("error"):
+            raise ProviderError(str(d["error"].get("message") or d["error"]))
+        res = d.get("result") or {}
+        texts = [c.get("text", "") for c in res.get("content") or [] if isinstance(c, dict)]
+        if res.get("isError"):
+            raise ProviderError(" ".join(texts) or "tool error")
+        if any(texts):
+            return next(t for t in texts if t)
+    raise ProviderError("no text in MCP response")
+
+
+def parallel(q: str, k: int = 10) -> list[dict]:
+    t = _mcp("https://search.parallel.ai/mcp", "web_search", {"objective": q, "search_queries": [q], "session_id": _SESSION})
+    rows = json.loads(t).get("results") or []
+    return [{"url": r.get("url", ""), "title": r.get("title", ""), "snippet": " ".join(r.get("excerpts") or [])} for r in rows[:k]]
+
+
+def exa(q: str, k: int = 10) -> list[dict]:
+    t = _mcp("https://mcp.exa.ai/mcp", "web_search_exa", {"query": q, "numResults": k})
+    out = []
+    for block in t.split("\n---\n"):
+        title = url = ""
+        hl, on = [], False
+        for s in map(str.strip, block.splitlines()):
+            if s.startswith("Title:"):
+                title = s[6:].strip()
+            elif s.startswith("URL:"):
+                url = s[4:].strip()
+            elif on and s and not s.startswith(("Title:", "URL:", "Highlights:", "Published:", "Author:")):
+                hl.append(s)
+            if s.startswith(("Title:", "URL:", "Highlights:", "Published:", "Author:")):
+                on = s.startswith("Highlights:")
+        if url:
+            out.append({"url": url, "title": title, "snippet": " ".join(hl)})
+    return out[:k]
+
+
+def keenable(q: str, k: int = 10) -> list[dict]:
+    r = requests.post("https://api.keenable.ai/v1/search/public", json={"query": q, "max_results": k}, timeout=TIMEOUT,
+                      headers={**UA, "X-Keenable-Title": "search-bench", "Content-Type": "application/json"})
+    if r.status_code >= 400:
+        raise ProviderError(f"HTTP {r.status_code}: {r.text[:200]}")
+    return [{"url": x.get("url", ""), "title": x.get("title", ""), "snippet": x.get("snippet") or x.get("description") or ""}
+            for x in r.json().get("results") or []][:k]
+
+
+def firecrawl(q: str, k: int = 10) -> list[dict]:
+    r = requests.post("https://api.firecrawl.dev/v2/search", json={"query": q, "limit": k}, timeout=60,
+                      headers={**UA, "Content-Type": "application/json"})
+    if r.status_code >= 400:
+        raise ProviderError(f"HTTP {r.status_code}: {r.text[:200]}")
+    d = r.json().get("data") or {}
+    rows = d.get("web") if isinstance(d, dict) else d
+    return [{"url": x.get("url", ""), "title": x.get("title", ""), "snippet": x.get("description") or x.get("markdown", "")[:300]}
+            for x in rows or []][:k]
+
+
+def ddg(q: str, k: int = 10) -> list[dict]:
+    from ddgs import DDGS
+    rows = DDGS(timeout=TIMEOUT).text(q, max_results=k, backend="duckduckgo") or []
+    return [{"url": x.get("href", ""), "title": x.get("title", ""), "snippet": x.get("body", "")} for x in rows][:k]
+
+
+def brave(q: str, k: int = 10) -> list[dict]:
+    key = os.environ.get("BRAVE_API_KEY")
+    if not key:
+        raise ProviderError("BRAVE_API_KEY not set")
+    r = requests.get("https://api.search.brave.com/res/v1/web/search", params={"q": q, "count": k, "country": "SG", "search_lang": "en"}, timeout=TIMEOUT,
+                     headers={**UA, "X-Subscription-Token": key, "Accept": "application/json"})
+    if r.status_code >= 400:
+        raise ProviderError(f"HTTP {r.status_code}: {r.text[:200]}")
+    return [{"url": x.get("url", ""), "title": x.get("title", ""), "snippet": x.get("description", "")}
+            for x in (r.json().get("web") or {}).get("results") or []][:k]
+
+
+CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cache", "searchapi")
+
+
+def _resolve_tokens(key: str, rows: list[dict]) -> None:
+    """Google serves some links as encrypted redirects; SearchApi returns a link_token beside them.
+    The Resolve API turns them into destination URLs and uses no credits (docs/google-resolve-api,
+    checked 20 Dec 2026). Unresolved rows keep the redirect link and are flagged."""
+    pending = [r for r in rows if r.get("link_token")]
+    for _ in range(4):
+        if not pending:
+            return
+        body = {"engine": "google_resolve", "results": [{"link_token": r["link_token"], "i": id(r)} for r in pending[:25]]}
+        resp = requests.post("https://www.searchapi.io/api/v1/search", json=body, timeout=TIMEOUT,
+                             headers={**UA, "Authorization": f"Bearer {key}"})
+        if resp.status_code >= 400:
+            return
+        by_id = {id(r): r for r in pending}
+        wait = 0
+        for row in resp.json().get("results") or []:
+            r = by_id.get(row.get("i"))
+            if r is None:
+                continue
+            if not row.get("link_token"):
+                r["link"], r["resolved"] = row.get("link", r.get("link")), True
+                r.pop("link_token", None)
+            elif row.get("error"):
+                r["resolve_error"] = row["error"]
+                r.pop("link_token", None)
+            else:
+                wait = max(wait, int(row.get("retry_after") or 0))
+        pending = [r for r in pending if r.get("link_token")]
+        if pending:
+            import time
+            time.sleep(min(wait, 5))
+
+
+def searchapi(q: str, k: int = 10) -> list[dict]:
+    """Google results via SearchApi. Every raw response is cached by query, so a re-run or a re-score
+    never spends a second credit (the free tier is 100 searches)."""
+    import hashlib
+    os.makedirs(CACHE_DIR, exist_ok=True)
+    path = os.path.join(CACHE_DIR, hashlib.sha1(q.encode()).hexdigest()[:16] + ".json")
+    if os.path.exists(path):
+        data = json.load(open(path, encoding="utf-8"))
+    else:
+        key = os.environ.get("SEARCHAPI_API_KEY")
+        if not key:
+            raise ProviderError("SEARCHAPI_API_KEY not set")
+        r = requests.get("https://www.searchapi.io/api/v1/search", params={"engine": "google", "q": q, "gl": "sg", "hl": "en"},
+                         timeout=TIMEOUT, headers={**UA, "Authorization": f"Bearer {key}"})
+        if r.status_code >= 400:
+            raise ProviderError(f"HTTP {r.status_code}: {r.text[:200]}")
+        data = r.json()
+        _resolve_tokens(key, data.get("organic_results") or [])
+        data["_bench"] = {"q": q, "cached_at": __import__("datetime").datetime.now().isoformat(timespec="seconds")}
+        json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False)
+    return [{"url": x.get("link", ""), "title": x.get("title", ""), "snippet": x.get("snippet", "")}
+            for x in data.get("organic_results") or []][:k]
+
+
+PROVIDERS = {"parallel": parallel, "exa": exa, "keenable": keenable, "firecrawl": firecrawl, "ddg": ddg,
+             "brave": brave, "searchapi": searchapi}

@@ -1,0 +1,28 @@
+{"id":"nav1","cat":"navigational","q":"Hermes Agent Nous Research github","domains":["github.com/NousResearch/hermes-agent"]}
+{"id":"nav2","cat":"navigational","q":"SUTD computer science and design degree","domains":["sutd.edu.sg"]}
+{"id":"nav3","cat":"navigational","q":"Allium onchain data platform","domains":["allium.so"]}
+{"id":"nav4","cat":"navigational","q":"Hyperliquid docs HIP-3","domains":["hyperliquid.gitbook.io"]}
+{"id":"nav5","cat":"navigational","q":"MyCareersFuture job portal Singapore","domains":["mycareersfuture.gov.sg"]}
+{"id":"nav6","cat":"navigational","q":"register sole proprietorship Singapore ACRA Bizfile","domains":["acra.gov.sg","bizfile.gov.sg"]}
+{"id":"doc1","cat":"tech_docs","q":"Ashby public job posting API endpoint","domains":["developers.ashbyhq.com","ashbyhq.com"]}
+{"id":"doc2","cat":"tech_docs","q":"uv venv choose python version","domains":["docs.astral.sh"]}
+{"id":"doc3","cat":"tech_docs","q":"whatsmeow golang whatsapp library","domains":["github.com/tulir/whatsmeow","pkg.go.dev/go.mau.fi/whatsmeow"]}
+{"id":"doc4","cat":"tech_docs","q":"Claude Code idleCompaction setting","domains":["code.claude.com","claude.com"],"strings":["idle"]}
+{"id":"err1","cat":"error_message","q":"The image was specified using the image/png media type, but the image appears to be a image/jpeg image","domains":["github.com","anthropic.com","stackoverflow.com"]}
+{"id":"err2","cat":"error_message","q":"requests text/event-stream decoded as ISO-8859-1 mojibake","domains":["github.com/psf/requests","stackoverflow.com"]}
+{"id":"err3","cat":"error_message","q":"Append system prompt file not found claude -p","domains":["github.com"]}
+{"id":"fact1","cat":"fact","q":"H-1B1 visa Singapore annual cap","strings":["5,400","5400"]}
+{"id":"fact2","cat":"fact","q":"SearchApi developer plan price per month","strings":["$40","40"],"domains":["searchapi.io"]}
+{"id":"fact3","cat":"fact","q":"Claude Code idle compaction token threshold default","strings":["200,000","200K","200k"]}
+{"id":"fresh1","cat":"fresh","q":"Firecrawl Hirebase live job listings partnership","domains":["firecrawl.dev"],"strings":["Hirebase"]}
+{"id":"fresh2","cat":"fresh","q":"standalone Claude Design closing date","strings":["December 14","Dec 14","14 December"]}
+{"id":"fresh3","cat":"fresh","q":"Jobbie auto apply 200 ATS platforms","strings":["Jobbie"]}
+{"id":"fresh4","cat":"fresh","q":"Meta Muse personal AI agent launch","domains":["about.fb.com","meta.com"],"strings":["Muse"]}
+{"id":"niche1","cat":"crypto_niche","q":"QFEX tokenized stock perpetuals","strings":["QFEX"]}
+{"id":"niche2","cat":"crypto_niche","q":"Hyperliquid builder deployed perps stock dividends","strings":["HIP-3","dividend"]}
+{"id":"niche3","cat":"crypto_niche","q":"arb.sh perp DEX price arbitrage","domains":["arb.sh"]}
+{"id":"intl1","cat":"non_english","q":"新加坡 H-1B1 签证 每年 名额","strings":["5400","5,400","5 400"]}
+{"id":"intl2","cat":"non_english","q":"cara daftar perniagaan milikan tunggal Singapura ACRA","domains":["acra.gov.sg","bizfile.gov.sg"]}
+{"id":"intl3","cat":"non_english","q":"ハイパーリキッド HIP-3 とは","strings":["HIP-3"]}
+{"id":"q1","cat":"question","q":"which perp DEXs let you trade tokenized stocks","strings":["Hyperliquid","Lighter","Aster","QFEX","edgeX"]}
+{"id":"q2","cat":"question","q":"how do I stop a Telegram bot sending duplicate messages python","domains":["stackoverflow.com","github.com","core.telegram.org"]}
