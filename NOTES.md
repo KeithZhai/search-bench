@@ -63,3 +63,25 @@ Raw data: results/20261219T181042Z-pilot.jsonl. Scorer: score.py (labels fixed b
   request cap is about 50 a day (inferred, not stated by Firecrawl).
   429 at 09:54 UTC carried Retry-After 28067 s, i.e. reset about 17:42 UTC (01:42 SGT 21 Dec).
 - At ~50 a day, 100 queries need about 2 days of resets. Firecrawl runs alone from the reset (tag c-fc).
+
+## Firecrawl run with a free account key (20 Dec 2026, 10:51-11:2x UTC)
+- Account: throwaway (AgentMail inbox), free plan, 1,000 credits. Search costs 2 credits per call
+  (measured: 1,000 -> 998 for one query). Run used 206 credits (1 test + 2 warm-ups + 100 queries); 794 left.
+- Run a first pass stopped at 59/100 (the foreground shell timed out, not Firecrawl); the remaining 41 ran
+  with --gap 6 and were appended. Final file: 100 records, 100 unique ids, 0 failures, 5 rate-limit waits.
+- Results file: results/20261220T105103Z-v1-c-fc.jsonl. Compared with run c (03:02-03:2x UTC), so Firecrawl
+  is about 8 hours later than the others: disclosed, fresh-news queries are the ones most affected.
+- Scores (combined file results/combined/v1-c-plus-fc.jsonl): hit@1 Exa 86, Keenable 86, Parallel 79, Firecrawl 44.
+  Firecrawl hit 1/8 navigational: spot-checked, real misses (third-party pages ranked over the official
+  docs, e.g. "Hyperliquid docs" -> chainstack, hexdocs; "Ashby posting API" -> apify scrapers).
+
+## Blocklist hits need a hand-review column before publishing
+Blocklisted links in top 10: Exa 4, Firecrawl 6, Parallel 3, Keenable 2. Some list entries look like false
+positives of the lists themselves, not scams:
+- likely real phishing: rabbyewm.at, dl-ledger.is, nav-trustext-apps.wixsite.com, an IBM S3 static-site host
+  on the "metamask" bait query.
+- disputed (on a list, but look legitimate): apkpure.com (big APK mirror; phish.co.za list),
+  link.trustwallet.com (Trust Wallet's own link domain; ScamSniffer), collectiveshift.io (crypto education;
+  ScamSniffer), tron.guide (MetaMask list), memecoin.id.
+Plan (deviation, recorded before the SearchApi run): report raw list hits AND a hand-reviewed count, with
+each disputed domain and the reason listed in the article. Do not call list hits "scams" without the review.
