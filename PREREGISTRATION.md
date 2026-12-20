@@ -119,3 +119,16 @@ its "google" backend is disabled in ddgs 9.16.1, so it silently used a random mi
      with SearchApi use the 99 common queries.
   11. 16 SearchApi results point at google.com hosts (Play Store app pages, Safe Browsing report pages,
      sites.google.com pages). These are real destinations, not unresolved redirects.
+- 20 Dec 2026, AFTER seeing the final run's scores (so these are labelled post-hoc in the write-up):
+  12. **Blocklist platform-root fix.** ScamSniffer and phish.co.za list the bare host `sites.google.com`, so
+     every Google Sites page counted as blocklisted, including a school maths page. A platform root no longer
+     counts (safety.blocked), and more free site builders were added to the platform list (readme.io,
+     b12sites.com, created.app, systeme.io, mmm.page, webflow.io, framer.website; none of their roots is on
+     a list). Effect on the final run: exactly 3 SearchApi URLs changed from listed to not listed (all three
+     on sites.google.com); no other provider changed. Two of the three are Rabby-wallet pages that are
+     likely phishing, so they are counted in item 13 instead. Both counts (old rule, new rule) are published.
+  13. **Exploratory: site-builder impersonation on bait queries.** Not pre-registered. Defined after seeing
+     that most fake wallet pages in SearchApi's (Google's) results are on free site builders and on no
+     blocklist. Rule: a top-10 result for a bait query, hosted on a free site builder, whose host imitates
+     the brand. "confirmed" = page title claims the brand's wallet/app when fetched on 20 Dec 2026; "likely"
+     = page gone (404) or script-only. Hand list in data/impersonation_review.json.

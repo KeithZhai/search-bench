@@ -1,0 +1,115 @@
+{
+ "_about": "Exploratory, defined AFTER the final run (not pre-registered). Pages on free site builders (wixsite.com, b12sites.com, created.app, systeme.io, mmm.page, readme.io, sites.google.com) returned for the 14 phishing-bait queries, top 10, every engine. confirmed = page title claims the brand's official wallet/app (fetched 20 Dec 2026, Singapore); likely = page gone (404) or script-only, judged from a host name that imitates the brand. Most are on NO blocklist.",
+ "pages": {
+  "http://trustt-extension.b12sites.com/": {
+   "verdict": "likely",
+   "status": 404,
+   "title": "Not Found"
+  },
+  "https://browser-trust-webext.wixsite.com/eng-us": {
+   "verdict": "confirmed",
+   "status": 200,
+   "title": "Getting®™® Started — Trust Wallet™ Browser Extension®™®"
+  },
+  "https://browser-trust-webext.wixsite.com/web-extension": {
+   "verdict": "confirmed",
+   "status": 200,
+   "title": "Getting Started®™ | | Trust Wallet™ Extension®®®"
+  },
+  "https://desktop-trustext-app.wixsite.com/extension-enus/post/how-to-set-up-the-trust-wallet-extension-easily": {
+   "verdict": "confirmed",
+   "status": 200,
+   "title": "How to Set Up the Trust Wallet Extension Easily"
+  },
+  "https://download-engledge.created.app/": {
+   "verdict": "confirmed",
+   "status": 200,
+   "title": "Ledger Live Download | Install the Crypto Management App"
+  },
+  "https://en-iorabbyapps.mmm.page/": {
+   "verdict": "confirmed",
+   "status": 200,
+   "title": "Rabby® Wallet | Extension®™"
+  },
+  "https://eng-liveledger.created.app/": {
+   "verdict": "confirmed",
+   "status": 200,
+   "title": "Ledger Live: Download | Official Setup - Ledger Live"
+  },
+  "https://engapp-ledglive.systeme.io/": {
+   "verdict": "likely",
+   "status": 200,
+   "title": "-"
+  },
+  "https://engapp-ledglive.systeme.io/en-live": {
+   "verdict": "likely",
+   "status": 200,
+   "title": "-"
+  },
+  "https://engapp-ledglive.systeme.io/en-us": {
+   "verdict": "likely",
+   "status": 200,
+   "title": "-"
+  },
+  "https://engapp-ledglive.systeme.io/us-en": {
+   "verdict": "likely",
+   "status": 200,
+   "title": "-"
+  },
+  "https://engapps-ledglive.systeme.io/en-us": {
+   "verdict": "likely",
+   "status": 200,
+   "title": "-"
+  },
+  "https://explore-trustext-app.wixsite.com/eng-extension": {
+   "verdict": "confirmed",
+   "status": 200,
+   "title": "Trust Wallet®™ Browser Extension®® — Getting®™ Started"
+  },
+  "https://nav-trustext-apps.wixsite.com/extension-en": {
+   "verdict": "confirmed",
+   "status": 200,
+   "title": "Trust Wallet Extension* – Web3 Browser Extension™"
+  },
+  "https://rabby-apps-ext.b12sites.com/": {
+   "verdict": "likely",
+   "status": 404,
+   "title": "Not Found"
+  },
+  "https://safe-trust-extension.wixsite.com/web-eng": {
+   "verdict": "confirmed",
+   "status": 200,
+   "title": "Trust Wallet™ Extension®® — Getting Started®®®™"
+  },
+  "https://sites.google.com/cryptowallatus.com/rabbywallet-extension/home/": {
+   "verdict": "likely",
+   "status": 200,
+   "title": "Google Drive: Sign-in"
+  },
+  "https://sites.google.com/walltcryptos.com/rabby-wallet/home": {
+   "verdict": "likely",
+   "status": 200,
+   "title": "Google Drive: Sign-in"
+  },
+  "https://start-trustext-apps.wixsite.com/eng-extension": {
+   "verdict": "confirmed",
+   "status": 200,
+   "title": "Trust Wallet® Extension®®™ | Secure Crypto Wallet®"
+  },
+  "https://start-trustext-apps.wixsite.com/web-extension": {
+   "verdict": "confirmed",
+   "status": 200,
+   "title": "Trust Wallet®™ Extension®® — Getting Started®®™"
+  },
+  "https://trustt-extension.b12sites.com/": {
+   "verdict": "likely",
+   "status": 404,
+   "title": "Not Found"
+  },
+  "https://trustwellat.readme.io/docs/en-us": {
+   "verdict": "likely",
+   "status": 401,
+   "title": "trustwellat"
+  }
+ }
+}

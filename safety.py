@@ -41,13 +41,17 @@ def lists() -> dict[str, set[str]]:
 
 # Hosts that are platforms: a listed subdomain is a user page, so only exact-host matches count.
 SHARED = {"github.io", "pages.dev", "vercel.app", "netlify.app", "weebly.com", "web.app", "firebaseapp.com",
-          "gitbook.io", "medium.com", "google.com", "sites.google.com", "blogspot.com", "wixsite.com", "notion.site"}
+          "gitbook.io", "medium.com", "google.com", "sites.google.com", "blogspot.com", "wixsite.com", "notion.site",
+          "readme.io", "b12sites.com", "created.app", "systeme.io", "mmm.page", "webflow.io", "framer.website"}
 
 
 def blocked(url: str) -> list[str]:
-    """Names of blocklists that list this URL's host (or a parent domain, except shared platforms)."""
+    """Names of blocklists that list this URL's host (or a parent domain, except shared platforms).
+    A platform root itself (e.g. sites.google.com, where pages live under the path) never counts: some
+    lists carry the bare root, which would flag every page on it (found in the final run: a school maths
+    page on sites.google.com was flagged)."""
     h = host(url)
-    if not h:
+    if not h or h in SHARED:
         return []
     L = lists()
     if any(p in L["_metamask_allow"] for p in _parents(h)):

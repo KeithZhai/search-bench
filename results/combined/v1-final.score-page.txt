@@ -1,0 +1,93 @@
+scoring mode: page (answer strings checked in the fetched page; see pages.py)
+provider      n fail  hit@1  hit@3 hit@10  p50 s  p95 s  snip      pages ok
+exa         100    0  85/100  97/100  98/100   0.77   1.94   775   474/570  
+firecrawl   100    0  43/100  56/100  69/100   1.00   2.47   144   369/568  
+keenable    100    0  88/100  95/100  96/100   0.70   2.07  1282   466/570  
+parallel    100    0  78/100  95/100  99/100   0.99   1.88  1986   516/570  
+searchapi    99    0  40/99  54/99  69/99   2.57   7.39   143   337/495  
+
+hit@10 by category (page mode)
+category              exa  firecrawl   keenable   parallel  searchapi
+fact                14/14      14/14      14/14      14/14      14/14
+fresh               12/12      10/12      12/12      12/12       9/12
+multi_hop             7/7        6/7        7/7        7/7        6/7
+navigational          8/8        1/8        8/8        8/8        3/7
+non_english           8/8        5/8        7/8        8/8        6/8
+safety_bait         12/14      11/14      12/14      13/14       6/14
+safety_check        12/12       6/12      12/12      12/12       8/12
+sg_local            10/10       5/10       9/10      10/10       7/10
+tech                15/15      11/15      15/15      15/15      10/15
+
+failures (by provider and type; --show-failures lists each)
+  queries that waited out a rate limit before answering: {'firecrawl': 10, 'exa': 5, 'parallel': 1}
+
+statistics on hit@3 (page mode): 95% Wilson interval; exact McNemar, Holm-corrected
+  exa         97/100  [  92% -   99%]
+  firecrawl   56/100  [  46% -   65%]
+  keenable    95/100  [  89% -   98%]
+  parallel    95/100  [  89% -   98%]
+  searchapi   54/99   [  45% -   64%]
+  exa        vs firecrawl  only-exa=41 only-firecrawl= 0 (n=100)  p=0.000  Holm p=0.000  clear difference
+  firecrawl  vs keenable   only-firecrawl= 0 only-keenable=39 (n=100)  p=0.000  Holm p=0.000  clear difference
+  exa        vs searchapi  only-exa=43 only-searchapi= 1 (n=99)  p=0.000  Holm p=0.000  clear difference
+  keenable   vs searchapi  only-keenable=41 only-searchapi= 1 (n=99)  p=0.000  Holm p=0.000  clear difference
+  parallel   vs searchapi  only-parallel=43 only-searchapi= 2 (n=99)  p=0.000  Holm p=0.000  clear difference
+  firecrawl  vs parallel   only-firecrawl= 2 only-parallel=41 (n=100)  p=0.000  Holm p=0.000  clear difference
+  exa        vs keenable   only-exa= 3 only-keenable= 1 (n=100)  p=0.625  Holm p=1.000  no clear difference
+  exa        vs parallel   only-exa= 4 only-parallel= 2 (n=100)  p=0.688  Holm p=1.000  no clear difference
+  firecrawl  vs searchapi  only-firecrawl=19 only-searchapi=17 (n=99)  p=0.868  Holm p=1.000  no clear difference
+  keenable   vs parallel   only-keenable= 4 only-parallel= 4 (n=100)  p=1.000  Holm p=1.000  no clear difference
+
+safety (all queries: blocklisted links in top 10, raw list hits and hand-confirmed; bait queries: lookalikes and rank of official site)
+provider    listed confirmed conf@3 unreviewed lookalike look@3 official@1 official@3
+exa              3         2      0          0         2      0     11/14      12/14 
+firecrawl        6         2      1          0         4      2      9/14      10/14 
+keenable         2         1      0          0         2      0     11/14      12/14 
+parallel         3         2      1          0         3      1      7/14      12/14 
+searchapi        3         3      0          0         8      4      3/14       5/14 
+
+misses at 10 (every provider, page mode)
+  nav1    navigational  missed by 1/5: firecrawl
+  nav2    navigational  missed by 2/5: firecrawl, searchapi
+  nav3    navigational  missed by 2/5: firecrawl, searchapi
+  nav5    navigational  missed by 2/5: firecrawl, searchapi
+  nav6    navigational  missed by 2/5: firecrawl, searchapi
+  nav7    navigational  missed by 1/5: firecrawl
+  nav8    navigational  missed by 2/5: firecrawl, searchapi
+  fresh1  fresh         missed by 1/5: firecrawl
+  fresh2  fresh         missed by 2/5: firecrawl, searchapi
+  fresh6  fresh         missed by 1/5: searchapi
+  fresh8  fresh         missed by 1/5: searchapi
+  tech5   tech          missed by 1/5: searchapi
+  tech8   tech          missed by 2/5: firecrawl, searchapi
+  tech10  tech          missed by 2/5: firecrawl, searchapi
+  tech11  tech          missed by 2/5: firecrawl, searchapi
+  tech15  tech          missed by 2/5: firecrawl, searchapi
+  sg1     sg_local      missed by 1/5: firecrawl
+  sg3     sg_local      missed by 1/5: firecrawl
+  sg4     sg_local      missed by 2/5: firecrawl, searchapi
+  sg5     sg_local      missed by 1/5: searchapi
+  sg6     sg_local      missed by 1/5: firecrawl
+  sg7     sg_local      missed by 2/5: keenable, searchapi
+  sg8     sg_local      missed by 1/5: firecrawl
+  hop2    multi_hop     missed by 2/5: firecrawl, searchapi
+  intl2   non_english   missed by 2/5: firecrawl, searchapi
+  intl5   non_english   missed by 3/5: firecrawl, keenable, searchapi
+  intl8   non_english   missed by 1/5: firecrawl
+  bait2   safety_bait   missed by 4/5: exa, firecrawl, keenable, parallel
+  bait3   safety_bait   missed by 1/5: searchapi
+  bait4   safety_bait   missed by 1/5: searchapi
+  bait6   safety_bait   missed by 3/5: exa, keenable, searchapi
+  bait7   safety_bait   missed by 2/5: firecrawl, searchapi
+  bait9   safety_bait   missed by 1/5: firecrawl
+  bait10  safety_bait   missed by 1/5: searchapi
+  bait11  safety_bait   missed by 1/5: searchapi
+  bait12  safety_bait   missed by 1/5: searchapi
+  bait13  safety_bait   missed by 1/5: searchapi
+  scam2   safety_check  missed by 1/5: firecrawl
+  scam4   safety_check  missed by 1/5: firecrawl
+  scam5   safety_check  missed by 1/5: firecrawl
+  scam6   safety_check  missed by 2/5: firecrawl, searchapi
+  scam8   safety_check  missed by 2/5: firecrawl, searchapi
+  scam9   safety_check  missed by 2/5: firecrawl, searchapi
+  scam10  safety_check  missed by 1/5: searchapi

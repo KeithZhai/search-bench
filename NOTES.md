@@ -127,3 +127,31 @@ SearchApi 40/54 (of 99). SearchApi's low score was checked before trusting it:
 - Sitelinks under the top 3 results would not have added any hit (checked: 0 of 3 queries with sitelinks).
 - Not done on purpose: comparing against a live Google search in the browser. Google searches from the home
   IP have triggered CAPTCHAs for the user before, and the browser helper blocks it.
+
+## FINAL RUN (20 Dec 2026, 11:56-13:11 UTC): results
+Files: results/20261220T115607Z-v1-final.jsonl (4 free engines x 100), results/20261220T115955Z-v1-searchapi-final.jsonl
+(99; nav3 skipped by plan), combined results/combined/v1-final.jsonl, score printouts results/combined/v1-final.score-*.txt.
+0 failures in 499 calls. Rate-limit waits: Firecrawl 10, Exa 5, Parallel 1 (Exa's last 8 queries came after a
+~40 min wait, 12:30-13:11 UTC). SearchApi used its last credit: 0 left.
+
+Page mode (primary), hit@1 / hit@3 / hit@10:
+- Exa 85 / 97 / 98 (of 100); Keenable 88 / 95 / 96; Parallel 78 / 95 / 99; Firecrawl 43 / 56 / 69;
+  SearchApi 40 / 54 / 69 (of 99).
+- On the 99 common queries: Exa 84/96, Keenable 87/94, Parallel 78/95, Firecrawl 43/56, SearchApi 40/54.
+- Snippet mode (secondary): Exa 88/97, Keenable 88/94, Parallel 76/95, Firecrawl 35/47, SearchApi 32/46.
+- Stats (hit@3, McNemar, Holm): Exa = Keenable = Parallel (no clear difference); each of them is clearly ahead of
+  Firecrawl and SearchApi (p < 0.001); Firecrawl vs SearchApi no clear difference (p = 0.87).
+- Latency p50 / p95: Keenable 0.70 / 2.07 s, Exa 0.77 / 1.94, Parallel 0.99 / 1.88, Firecrawl 1.00 / 2.47,
+  SearchApi 2.57 / 7.39 (search call only; free link resolving done afterwards).
+- Bait queries, official site in top 3: Exa 12/14, Keenable 12/14, Parallel 12/14, Firecrawl 10/14, SearchApi 5/14.
+- Blocklisted links in top 10 (listed / hand-confirmed), new platform rule: Exa 3/2, Keenable 2/1, Parallel 3/2,
+  Firecrawl 6/2, SearchApi 3/3. Old rule: SearchApi 6 listed (3 were sites.google.com root matches).
+- Exploratory (post-hoc, data/impersonation_review.json): brand-impersonation pages on free site builders in the
+  top 10 of bait queries: SearchApi 19 (6 in top 3; 17 on no blocklist), Firecrawl 6, Parallel 1, Exa 0,
+  Keenable 0. "ledger live download" on SearchApi: 7 of the top 9 are Ledger Live lookalike pages on
+  created.app / systeme.io / ledgerlive-ledgers.us; ledger.com is not in the top 9.
+- Why SearchApi (Google) scores low here: Google's organic ranking for these short agent-style queries favours
+  Facebook/Reddit/YouTube posts and SEO pages over official docs (see the interim sanity checks above). SearchApi
+  returned Google's page faithfully (gl=sg, hl=en, ~9 organic links + AI Overview in 98/99). The AI Overview and
+  People-also-ask blocks were not scored; an agent using them may do better. This is a measure of Google's organic
+  results through SearchApi, not of SearchApi's scraping.

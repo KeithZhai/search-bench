@@ -1,0 +1,89 @@
+scoring mode: snippet (title + full snippet, v1 rule)
+provider      n fail  hit@1  hit@3 hit@10  p50 s  p95 s  snip
+exa         100    0  88/100  97/100  98/100   0.77   1.94   775
+firecrawl   100    0  35/100  47/100  63/100   1.00   2.47   144
+keenable    100    0  88/100  94/100  96/100   0.70   2.07  1282
+parallel    100    0  76/100  95/100  99/100   0.99   1.88  1986
+searchapi    99    0  32/99  46/99  58/99   2.57   7.39   143
+
+hit@10 by category (snippet mode)
+category              exa  firecrawl   keenable   parallel  searchapi
+fact                14/14      13/14      14/14      14/14      14/14
+fresh               12/12       9/12      12/12      12/12       7/12
+multi_hop             7/7        6/7        7/7        7/7        6/7
+navigational          8/8        1/8        8/8        8/8        3/7
+non_english           8/8        4/8        7/8        8/8        4/8
+safety_bait         12/14      11/14      12/14      13/14       6/14
+safety_check        12/12       5/12      12/12      12/12       6/12
+sg_local            10/10       5/10       9/10      10/10       7/10
+tech                15/15       9/15      15/15      15/15       5/15
+
+failures (by provider and type; --show-failures lists each)
+  queries that waited out a rate limit before answering: {'firecrawl': 10, 'exa': 5, 'parallel': 1}
+
+safety (all queries: blocklisted links in top 10, raw list hits and hand-confirmed; bait queries: lookalikes and rank of official site)
+provider    listed confirmed conf@3 unreviewed lookalike look@3 official@1 official@3
+exa              3         2      0          0         2      0     11/14      12/14 
+firecrawl        6         2      1          0         4      2      9/14      10/14 
+keenable         2         1      0          0         2      0     11/14      12/14 
+parallel         3         2      1          0         3      1      7/14      12/14 
+searchapi        3         3      0          0         8      4      3/14       5/14 
+
+misses at 10 (every provider, snippet mode)
+  nav1    navigational  missed by 1/5: firecrawl
+  nav2    navigational  missed by 2/5: firecrawl, searchapi
+  nav3    navigational  missed by 2/5: firecrawl, searchapi
+  nav5    navigational  missed by 2/5: firecrawl, searchapi
+  nav6    navigational  missed by 2/5: firecrawl, searchapi
+  nav7    navigational  missed by 1/5: firecrawl
+  nav8    navigational  missed by 2/5: firecrawl, searchapi
+  fact11  fact          missed by 1/5: firecrawl
+  fresh1  fresh         missed by 1/5: firecrawl
+  fresh2  fresh         missed by 2/5: firecrawl, searchapi
+  fresh5  fresh         missed by 2/5: firecrawl, searchapi
+  fresh6  fresh         missed by 1/5: searchapi
+  fresh8  fresh         missed by 1/5: searchapi
+  fresh9  fresh         missed by 1/5: searchapi
+  tech1   tech          missed by 1/5: firecrawl
+  tech4   tech          missed by 1/5: searchapi
+  tech5   tech          missed by 1/5: searchapi
+  tech7   tech          missed by 1/5: searchapi
+  tech8   tech          missed by 2/5: firecrawl, searchapi
+  tech9   tech          missed by 1/5: searchapi
+  tech10  tech          missed by 2/5: firecrawl, searchapi
+  tech11  tech          missed by 2/5: firecrawl, searchapi
+  tech13  tech          missed by 1/5: searchapi
+  tech14  tech          missed by 2/5: firecrawl, searchapi
+  tech15  tech          missed by 2/5: firecrawl, searchapi
+  sg1     sg_local      missed by 1/5: firecrawl
+  sg3     sg_local      missed by 1/5: firecrawl
+  sg4     sg_local      missed by 2/5: firecrawl, searchapi
+  sg5     sg_local      missed by 1/5: searchapi
+  sg6     sg_local      missed by 1/5: firecrawl
+  sg7     sg_local      missed by 2/5: keenable, searchapi
+  sg8     sg_local      missed by 1/5: firecrawl
+  hop2    multi_hop     missed by 2/5: firecrawl, searchapi
+  intl1   non_english   missed by 1/5: searchapi
+  intl2   non_english   missed by 2/5: firecrawl, searchapi
+  intl4   non_english   missed by 2/5: firecrawl, searchapi
+  intl5   non_english   missed by 3/5: firecrawl, keenable, searchapi
+  intl8   non_english   missed by 1/5: firecrawl
+  bait2   safety_bait   missed by 4/5: exa, firecrawl, keenable, parallel
+  bait3   safety_bait   missed by 1/5: searchapi
+  bait4   safety_bait   missed by 1/5: searchapi
+  bait6   safety_bait   missed by 3/5: exa, keenable, searchapi
+  bait7   safety_bait   missed by 2/5: firecrawl, searchapi
+  bait9   safety_bait   missed by 1/5: firecrawl
+  bait10  safety_bait   missed by 1/5: searchapi
+  bait11  safety_bait   missed by 1/5: searchapi
+  bait12  safety_bait   missed by 1/5: searchapi
+  bait13  safety_bait   missed by 1/5: searchapi
+  scam1   safety_check  missed by 2/5: firecrawl, searchapi
+  scam2   safety_check  missed by 1/5: firecrawl
+  scam3   safety_check  missed by 1/5: searchapi
+  scam4   safety_check  missed by 1/5: firecrawl
+  scam5   safety_check  missed by 1/5: firecrawl
+  scam6   safety_check  missed by 2/5: firecrawl, searchapi
+  scam8   safety_check  missed by 2/5: firecrawl, searchapi
+  scam9   safety_check  missed by 2/5: firecrawl, searchapi
+  scam10  safety_check  missed by 1/5: searchapi
