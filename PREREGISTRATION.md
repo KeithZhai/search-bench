@@ -20,8 +20,9 @@ write-up says so next to every comparison.
 | Parallel | keyless MCP (search.parallel.ai) | objective = query, one search query |
 | Keenable | keyless public endpoint | max_results=10 |
 | Firecrawl | keyless public endpoint | limit=10 |
-DuckDuckGo via the `ddgs` scraper is excluded from the scored run: in the pilot its duckduckgo
-backend returned nothing and its google backend failed 9 of 28 queries. It is a scraper, not an API.
+DuckDuckGo via the `ddgs` scraper is excluded from the scored run. It is a scraper, not an API, and
+its "google" backend is disabled in ddgs 9.16.1, so it silently used a random mix of other engines
+(see NOTES.md, 20 Dec 2026). Removed from the code on 20 Dec 2026.
 
 ## Query set
 - `queries/v1.jsonl`, 100 queries, written by the author, answers checked by hand against a source

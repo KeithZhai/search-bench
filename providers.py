@@ -119,12 +119,6 @@ def firecrawl(q: str, k: int = 10) -> list[dict]:
             for x in rows or []][:k]
 
 
-def ddg(q: str, k: int = 10) -> list[dict]:
-    from ddgs import DDGS
-    rows = DDGS(timeout=TIMEOUT).text(q, max_results=k, backend="duckduckgo") or []
-    return [{"url": x.get("href", ""), "title": x.get("title", ""), "snippet": x.get("body", "")} for x in rows][:k]
-
-
 def brave(q: str, k: int = 10) -> list[dict]:
     key = os.environ.get("BRAVE_API_KEY")
     if not key:
@@ -200,5 +194,5 @@ def searchapi(q: str, k: int = 10) -> list[dict]:
             for x in data.get("organic_results") or []][:k]
 
 
-PROVIDERS = {"parallel": parallel, "exa": exa, "keenable": keenable, "firecrawl": firecrawl, "ddg": ddg,
+PROVIDERS = {"parallel": parallel, "exa": exa, "keenable": keenable, "firecrawl": firecrawl,
              "brave": brave, "searchapi": searchapi}

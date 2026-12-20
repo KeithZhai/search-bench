@@ -51,3 +51,15 @@ Raw data: results/20261219T181042Z-pilot.jsonl. Scorer: score.py (labels fixed b
   gave HTTP 429 in a repro), 2 Startpage connection refused, 1 DuckDuckGo timeout.
 - 33 of its returned links are relative "/go/v1/..." redirects with no domain, so they can never score.
 - The row is excluded from any comparison until it is pinned to one real backend or dropped.
+
+## DuckDuckGo dropped; run c stopped (20 Dec 2026, 09:55 UTC)
+- Author's decision: ddg removed from providers.py and run.py. Its rows in the pilot and run c stay in the raw
+  files but are not scored or compared.
+- Run c stopped by hand after Exa, Keenable and Parallel finished 100/100 with 0 failures.
+  Firecrawl answered 0: refused all run (6.8 h of waiting).
+- Firecrawl keyless limit (docs.firecrawl.dev/rate-limits, read 20 Dec 2026): capped per IP per day by a
+  request cap and a credit cap; exact numbers not published. Shared by everyone on the same public IP.
+  Our count: first 429 after ~48 calls (probe 1 + pilot 28 + scam probe 12 + warm-up 1 + run a 6), so the
+  request cap is about 50 a day (inferred, not stated by Firecrawl).
+  429 at 09:54 UTC carried Retry-After 28067 s, i.e. reset about 17:42 UTC (01:42 SGT 21 Dec).
+- At ~50 a day, 100 queries need about 2 days of resets. Firecrawl runs alone from the reset (tag c-fc).

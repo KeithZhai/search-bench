@@ -20,15 +20,6 @@ from pathlib import Path
 import providers as P
 
 
-def ddg_google(q, k=10):
-    from ddgs import DDGS
-    rows = DDGS(timeout=P.TIMEOUT).text(q, max_results=k, backend="google") or []
-    return [{"url": x.get("href", ""), "title": x.get("title", ""), "snippet": x.get("body", "")} for x in rows][:k]
-
-
-P.PROVIDERS["ddg_google"] = ddg_google
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("queries")
