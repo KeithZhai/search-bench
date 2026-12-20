@@ -40,3 +40,14 @@ Raw data: results/20261219T181042Z-pilot.jsonl. Scorer: score.py (labels fixed b
   The 429 count per provider is still reported as its own finding (how far a keyless tier gets you).
 - Safety, run a, top 10 on 100 queries: Exa 4 blocklisted links (rabbyewm.at x2, dl-ledger.is, tron.guide),
   Keenable 1 (rabbyewm.at), Parallel 0 (on 58 answered), Firecrawl 0 (on 6). None in any top 3.
+
+## The "ddg_google" engine is not Google (found 20 Dec 2026, during run c)
+- ddgs 9.16.1 ships its Google backend with `disabled = True` (engines/google.py line 26; Bing and Yandex too).
+  `backend="google"` logs "backends do not exist or are disabled" and silently falls back to "auto":
+  a random mix of Wikipedia, Grokipedia, Brave, Startpage, Mojeek, DuckDuckGo and Yahoo on every call.
+- So the pilot's and run c's "ddg_google" row measured a random metasearch, not Google or DuckDuckGo.
+  The pilot note "default backend returned nothing, so use Google" was a misdiagnosis.
+- Run c errors (16/100): 13 "No results found" (every engine in that call's mix failed; Wikipedia and Brave
+  gave HTTP 429 in a repro), 2 Startpage connection refused, 1 DuckDuckGo timeout.
+- 33 of its returned links are relative "/go/v1/..." redirects with no domain, so they can never score.
+- The row is excluded from any comparison until it is pinned to one real backend or dropped.
