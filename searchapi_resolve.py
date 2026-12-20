@@ -36,6 +36,8 @@ def main():
     files = sorted(glob.glob(os.path.join(P.CACHE_DIR, "*.json")))
     docs = {f: json.load(open(f, encoding="utf-8")) for f in files}
     start = sum(len(pending(d)) for d in docs.values())
+    n_err = lambda: sum(1 for d in docs.values() for r in d.get("organic_results") or [] if r.get("resolve_error"))
+    err0 = n_err()
     print(f"{len(files)} cached searches, {start} redirect links to resolve")
     for rnd in range(a.rounds):
         todo = [(f, r) for f, d in docs.items() for r in pending(d)]
@@ -73,7 +75,7 @@ def main():
             break
         time.sleep(5)
     left = sum(len(pending(d)) for d in docs.values())
-    errors = sum(1 for d in docs.values() for r in d.get("organic_results") or [] if r.get("resolve_error"))
+    errors = n_err() - err0  # this run only; earlier runs' errors are already closed
     print(f"done: {start - left - errors} resolved, {errors} will not resolve, {left} still pending")
 
     # rebuild the run file from the cache: same records, URLs from the (now resolved) cache
