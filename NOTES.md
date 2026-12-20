@@ -100,3 +100,13 @@ each disputed domain and the reason listed in the article. Do not call list hits
   Firecrawl vs each: clear difference (p < 0.001).
 - Blocklist review: 11 listed hosts, 4 confirmed, 7 disputed. Confirmed list hits in top 10: Exa 3,
   Firecrawl 2, Keenable 1, Parallel 1.
+
+## SearchApi: one credit lost to a resolve timeout (20 Dec 2026) and the fix
+- A one-query smoke test ("CPF contribution rates") spent 1 credit (100 -> 99). The search returned, then
+  the free link-resolve call (google_resolve) timed out at 30 s, and the code raised before writing the
+  cache, so the paid response was lost.
+- Fix (providers.py): the paid response is written to cache/searchapi/ first (atomic write), and link
+  resolving runs after it, on every read, until it succeeds (90 s timeout). A resolve failure is recorded in
+  `_bench.resolve_error` and never loses a paid search. 14 fake-HTTP checks pass (no credits).
+- Budget for the final run: 99 searches for 100 queries. One query will be skipped; chosen in advance:
+  nav3 ("CPF contribution rates", the query that was lost), and it is shown as "not run" for SearchApi.

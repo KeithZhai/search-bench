@@ -160,7 +160,7 @@ def _resolve_tokens(key: str, rows: list[dict]) -> None:
         if not pending:
             return
         body = {"engine": "google_resolve", "results": [{"link_token": r["link_token"], "i": id(r)} for r in pending[:25]]}
-        resp = requests.post("https://www.searchapi.io/api/v1/search", json=body, timeout=TIMEOUT,
+        resp = requests.post("https://www.searchapi.io/api/v1/search", json=body, timeout=90,
                              headers={**UA, "Authorization": f"Bearer {key}"})
         if resp.status_code >= 400:
             return
@@ -203,12 +203,29 @@ def searchapi(q: str, k: int = 10) -> list[dict]:
             _set_meta(cached=False, latency_s=lat)
             _raise_http(r)
         data = r.json()
-        _resolve_tokens(key, data.get("organic_results") or [])
         data["_bench"] = {"q": q, "cached_at": datetime.now().isoformat(timespec="seconds"), "latency_s": lat}
-        json.dump(data, open(path, "w", encoding="utf-8"), ensure_ascii=False)
+        # Save the paid response BEFORE the free link resolving: a resolve timeout once lost a paid search.
+        _save_json(path, data)
         _set_meta(cached=False, latency_s=lat)
+    if any(x.get("link_token") for x in data.get("organic_results") or []):
+        # Free (no credits). Retried on every read until resolved; a failure never loses the cached search.
+        try:
+            key = os.environ.get("SEARCHAPI_API_KEY") or os.environ.get("SEARCHAPI_KEY")
+            if not key:
+                raise ProviderError("SEARCHAPI_API_KEY not set (link resolving skipped)")
+            _resolve_tokens(key, data.get("organic_results") or [])
+            _save_json(path, data)
+        except Exception as e:  # noqa: BLE001
+            data.setdefault("_bench", {})["resolve_error"] = f"{type(e).__name__}: {str(e)[:120]}"
     return [{"url": x.get("link", ""), "title": x.get("title", ""), "snippet": x.get("snippet", "")}
             for x in data.get("organic_results") or []][:k]
+
+
+def _save_json(path: str, data: dict) -> None:
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False)
+    os.replace(tmp, path)
 
 
 PROVIDERS = {"parallel": parallel, "exa": exa, "keenable": keenable, "firecrawl": firecrawl,
