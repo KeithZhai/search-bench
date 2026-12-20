@@ -110,3 +110,20 @@ each disputed domain and the reason listed in the article. Do not call list hits
   `_bench.resolve_error` and never loses a paid search. 14 fake-HTTP checks pass (no credits).
 - Budget for the final run: 99 searches for 100 queries. One query will be skipped; chosen in advance:
   nav3 ("CPF contribution rates", the query that was lost), and it is shown as "not run" for SearchApi.
+
+## Final run, interim (20 Dec 2026, 12:36 UTC): SearchApi checked for a bug in our code
+Exa is still waiting out its free rate limit at 91/100 (run.py waits up to 7,200 s). Interim page-mode
+scores, hit@1 / hit@3: Keenable 88/95 (of 100), Parallel 78/95, Exa 77/88 (of 91), Firecrawl 43/56,
+SearchApi 40/54 (of 99). SearchApi's low score was checked before trusting it:
+- 99/99 calls succeeded, 0 failures, p50 2.57 s. All 630 redirect links resolved, 0 errors.
+- Request URL in search_metadata: google.com/search?q=...&gl=sg&hl=en (Google Singapore, as pre-registered).
+- 747/852 result hosts match the domain Google showed. Most of the 105 others are Facebook/LinkedIn/Medium
+  results whose "domain" field holds a follower count ("5", "110+"), a Google display quirk, not a bad resolve.
+- The rankings are Google's. "MAS investor alert list": results 1, 2, 5, 8 are MoneySense Facebook posts and
+  mas.gov.sg is not in the top 9. "Dune analytics API docs": dune.com/queries pages, no docs.
+- Google returned ~9 organic links per query (72 queries had 9), and 98/99 responses carried an AI Overview,
+  67 a People-also-ask block, 13 a forums block. Only organic links are scored (same rule for every engine),
+  so the score measures Google's organic ranking for agent-style queries, not SearchApi's scraping quality.
+- Sitelinks under the top 3 results would not have added any hit (checked: 0 of 3 queries with sitelinks).
+- Not done on purpose: comparing against a live Google search in the browser. Google searches from the home
+  IP have triggered CAPTCHAs for the user before, and the browser helper blocks it.
