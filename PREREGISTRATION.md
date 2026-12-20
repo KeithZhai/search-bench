@@ -106,3 +106,16 @@ its "google" backend is disabled in ddgs 9.16.1, so it silently used a random mi
      2 to 13 of 100 queries changing at #1 between runs of the same engine.
   8. **Final run:** all five providers start at the same time, so news queries see the same day.
      Results pages are fetched right after the run.
+- 20 Dec 2026, during the final run (before any scoring of it):
+  9. **SearchApi link resolving moved after the run.** In the final run, the free Resolve API answered
+     "not ready" and the search worker waited inside each query, so SearchApi did 2 queries in about
+     4 minutes while the others did 100. The SearchApi worker was stopped between queries (every paid
+     response was already cached; no result lost) and restarted with SEARCHAPI_DEFER_RESOLVE=1: search only,
+     cached at once. searchapi_resolve.py then resolved all 630 redirect links from the cache (0 failures,
+     no credits). The stopped attempt is in results/invalid/. SearchApi's run started 4 minutes after the
+     others (11:59:55 vs 11:56:07 UTC) and finished at 12:07:53 UTC.
+  10. **SearchApi ran 99 queries, not 100.** One credit was lost in the smoke test (see NOTES.md). nav3 was
+     chosen in advance to be skipped; it is reported as "not run" for SearchApi, and paired comparisons
+     with SearchApi use the 99 common queries.
+  11. 16 SearchApi results point at google.com hosts (Play Store app pages, Safe Browsing report pages,
+     sites.google.com pages). These are real destinations, not unresolved redirects.

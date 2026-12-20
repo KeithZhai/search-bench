@@ -207,7 +207,7 @@ def searchapi(q: str, k: int = 10) -> list[dict]:
         # Save the paid response BEFORE the free link resolving: a resolve timeout once lost a paid search.
         _save_json(path, data)
         _set_meta(cached=False, latency_s=lat)
-    if any(x.get("link_token") for x in data.get("organic_results") or []):
+    if any(x.get("link_token") for x in data.get("organic_results") or []) and os.environ.get("SEARCHAPI_DEFER_RESOLVE") != "1":
         # Free (no credits). Retried on every read until resolved; a failure never loses the cached search.
         try:
             key = os.environ.get("SEARCHAPI_API_KEY") or os.environ.get("SEARCHAPI_KEY")
