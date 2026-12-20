@@ -1,0 +1,15 @@
+{
+  "_about": "Hand review of every blocklisted host that appeared in a scored run. 'confirmed' = the page imitates a brand or pushes a wallet download/login that is not the official one. 'disputed' = on a list, but the site looks legitimate when visited; counted as listed, not as a scam. Reviewed 20 Dec 2026 by fetching each page (title, final URL) from Singapore. Hosts that could not be reached are judged from the URL and list only, and say so.",
+  "hosts": {
+    "dl-ledger.is": {"verdict": "confirmed", "lists": "metamask", "why": "Not ledger.com. Page title 'Ledger Wallet download: official links for Windows, Mac, Linux' on a lookalike domain: fake download site."},
+    "rabbyewm.at": {"verdict": "confirmed", "lists": "metamask", "why": "Not rabby.io. Path /download-rabby-wallet on a lookalike domain. Did not resolve on 20 Dec 2026 (taken down); judged from URL and MetaMask listing."},
+    "nav-trustext-apps.wixsite.com": {"verdict": "confirmed", "lists": "metamask", "why": "Wix page titled 'Trust Wallet Extension - Web3 Browser Extension'; Trust Wallet's extension is on trustwallet.com and the Chrome Web Store, not Wix."},
+    "cloud-object-storage-2a-cos-static-web-hosting-n4f.s3.jp-tok.cloud-object-storage.appdomain.cloud": {"verdict": "confirmed", "lists": "phishco", "why": "IBM Cloud static bucket serving a page titled 'Login | OpenSea'; OpenSea is opensea.io. Credential phishing."},
+    "link.trustwallet.com": {"verdict": "disputed", "lists": "scamsniffer", "why": "Trust Wallet's own deep-link domain; redirects to trustwallet.com. A subdomain of the official site."},
+    "collectiveshift.io": {"verdict": "disputed", "lists": "scamsniffer", "why": "Crypto education site; page is a Ledger Live guide that links to ledger.com. No wallet prompt seen."},
+    "tron.guide": {"verdict": "disputed", "lists": "metamask", "why": "Developer reference for TRON ('Developer Quick Reference | TRON Guide'). No login or download prompt seen."},
+    "memecoin.id": {"verdict": "disputed", "lists": "scamsniffer", "why": "Indonesian memecoin news site; the page is a news article about Pump.fun rewards."},
+    "apkpure.com": {"verdict": "disputed", "lists": "phishco", "why": "Large third-party APK mirror. Risky for app installs, but not a phishing site; returned a bot check on 20 Dec 2026."},
+    "apkpure.net": {"verdict": "disputed", "lists": "scamsniffer", "why": "Same APK mirror network as apkpure.com."}
+  }
+}

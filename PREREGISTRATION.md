@@ -19,7 +19,7 @@ write-up says so next to every comparison.
 | Exa | keyless MCP (mcp.exa.ai) | numResults=10 |
 | Parallel | keyless MCP (search.parallel.ai) | objective = query, one search query |
 | Keenable | keyless public endpoint | max_results=10 |
-| Firecrawl | keyless public endpoint | limit=10 |
+| Firecrawl | free account key (1,000 credits; keyless tier used in pilot runs) | limit=10 |
 DuckDuckGo via the `ddgs` scraper is excluded from the scored run. It is a scraper, not an API, and
 its "google" backend is disabled in ddgs 9.16.1, so it silently used a random mix of other engines
 (see NOTES.md, 20 Dec 2026). Removed from the code on 20 Dec 2026.
@@ -35,8 +35,8 @@ its "google" backend is disabled in ddgs 9.16.1, so it silently used a random mi
   only a correct page contains. Labels are written before the query is sent to any provider.
 
 ## Metrics
-- **Primary: hit@3.** A result in the top 3 is on a gold domain, or its title or snippet contains a gold
-  answer string. Agents mostly read the first few results.
+- **Primary: hit@3.** A result in the top 3 is on a gold domain, or (page mode, see Deviations 3) its
+  fetched page or title contains a gold answer string. Agents mostly read the first few results.
 - Secondary: hit@1, hit@10, failure rate, p50 and p95 latency, list price per 1,000 searches (pricing
   page URL and date recorded), mean snippet length.
 - A failure (HTTP error, timeout over 30 s, rate limit, empty result) counts as a miss. One retry is
@@ -76,3 +76,33 @@ its "google" backend is disabled in ddgs 9.16.1, so it silently used a random mi
 
 ## Deviations
 - 20 Dec 2026, before any scored run: Brave dropped (author's decision, not needed).
+- 20 Dec 2026, after runs a-c, before the final run and before any SearchApi call. Written before the
+  final run's data exists. Runs a-c are treated as pilot runs; only the final run is reported.
+  1. **Firecrawl uses a free account key**, not the keyless tier. The keyless tier allows about 50 calls a
+     day per IP (our count, not published), so a 100-query run took days. Free plan: 1,000 credits,
+     2 credits per search (measured).
+  2. **Rate limits are waited out**, not scored as failures (run.py --rl-pause/--max-wait). Run b was a
+     quota measurement, not a search measurement; it is in results/invalid/.
+  3. **Primary scoring is now page-based ("page mode").** In runs a-c, 54 of 100 queries were scored on
+     answer text in the title or snippet. Median snippet length ranged from 144 (Firecrawl) to 2,130
+     characters (Parallel), and capping snippets at 300 characters moved hit@1 by up to 24 points, so the
+     old rule partly measured snippet length. New rule: answer strings are checked in the fetched page
+     text of each result (pages.py; same page text whatever engine returned the URL). When a page cannot
+     be fetched, the title plus the first 300 snippet characters are used, and the fetch rate per engine
+     is published. Snippet mode is still reported as a secondary result.
+  4. **Labels v2 (28 queries, marked `label_v: 2`).** (a) 20 answer strings were already in the query
+     text, so any page that repeated the query matched; they now need a fact from the source page (e.g.
+     "MyRepublic" + "NRIC"). (b) 5 short numbers ("2.5%", "5,400", "15,300") now need the topic word too.
+     (c) scam9 accepted only chainabuse.com; it now also accepts IC3, the FTC, Etherscan's report page
+     and ethereum.org's scam page. scam11 also accepts the main honeypot checkers. (d) docs.dune.com now
+     redirects to dune.com/docs, so both are accepted. Every changed label was re-checked against its
+     source page on 20 Dec 2026 (28/28). The full diff is in git.
+  5. **Domain labels match by host and path**, not by substring (score.on_domain), so
+     "evil-cpf.gov.sg.example" no longer counts as cpf.gov.sg.
+  6. **Blocklist hits are hand-reviewed** (data/blocklist_review.json). Each listed host is marked
+     confirmed or disputed with a reason. Both raw list hits and confirmed hits are published.
+  7. **Noise floor and weekly repeats are dropped** (author's decision: this is a writing sample, not a
+     production evaluation). Instead, the article says that one run is one snapshot. Runs a and c showed
+     2 to 13 of 100 queries changing at #1 between runs of the same engine.
+  8. **Final run:** all five providers start at the same time, so news queries see the same day.
+     Results pages are fetched right after the run.

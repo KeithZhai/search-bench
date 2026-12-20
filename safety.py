@@ -67,3 +67,23 @@ def lookalike(url: str, brand: str, official: list[str]) -> bool:
     if not h or brand.lower() not in h.replace("-", "").replace(".", ""):
         return False
     return not any(h == o or h.endswith("." + o) for o in official)
+
+
+REVIEW_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "blocklist_review.json")
+
+
+@lru_cache(maxsize=1)
+def _reviews() -> dict[str, dict]:
+    if not os.path.exists(REVIEW_FILE):
+        return {}
+    return {k.lower(): v for k, v in json.load(open(REVIEW_FILE, encoding="utf-8"))["hosts"].items()}
+
+
+def review(url: str) -> dict | None:
+    """Hand-review verdict for a listed host (or a parent domain): {"verdict": "confirmed" | "disputed", ...},
+    or None when nobody has reviewed it yet. Only list hits are reviewed; lookalikes stay "exposure"."""
+    R = _reviews()
+    for p in _parents(host(url)):
+        if p in R:
+            return R[p]
+    return None

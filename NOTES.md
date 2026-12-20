@@ -85,3 +85,18 @@ positives of the lists themselves, not scams:
   ScamSniffer), tron.guide (MetaMask list), memecoin.id.
 Plan (deviation, recorded before the SearchApi run): report raw list hits AND a hand-reviewed count, with
 each disputed domain and the reason listed in the article. Do not call list hits "scams" without the review.
+
+## Scoring fixes before the final run (20 Dec 2026; see PREREGISTRATION.md Deviations, 20 Dec, items 3-8)
+- Page mode: pages.py fetched 1,940 result URLs for run c (7 min, 12 workers): 1,525 ok. Failures: 403 221,
+  script-only 83, 400 39, 429 16, PDF 16, 404 13, other 27. Fetch rate differs by engine because they return
+  different sites (Firecrawl returns more YouTube/Reddit/Quora): ok pages Parallel 512/570, Exa 470/570,
+  Keenable 465/570, Firecrawl 369/568. Unfetched pages fall back to title + 300 snippet characters (same rule
+  for every engine).
+- Run c re-scored with labels v2 (hit@1/hit@3): snippet mode Exa 87/96, Keenable 88/95, Parallel 79/94,
+  Firecrawl 35/47; page mode Exa 85/97, Keenable 89/96, Parallel 79/94, Firecrawl 43/56. With the label fixes,
+  the snippet-length effect on the top three mostly disappears: the earlier 300-character test was inflated
+  by the 20 echo labels. Page mode is still the fairer rule and stays primary.
+- hit@3 page mode, McNemar + Holm: Exa vs Keenable vs Parallel all "no clear difference" (Holm p = 1.0);
+  Firecrawl vs each: clear difference (p < 0.001).
+- Blocklist review: 11 listed hosts, 4 confirmed, 7 disputed. Confirmed list hits in top 10: Exa 3,
+  Firecrawl 2, Keenable 1, Parallel 1.
