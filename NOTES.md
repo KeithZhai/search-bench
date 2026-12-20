@@ -65,7 +65,7 @@ Raw data: results/20261219T181042Z-pilot.jsonl. Scorer: score.py (labels fixed b
 - At ~50 a day, 100 queries need about 2 days of resets. Firecrawl runs alone from the reset (tag c-fc).
 
 ## Firecrawl run with a free account key (20 Dec 2026, 10:51-11:2x UTC)
-- Account: throwaway (AgentMail inbox), free plan, 1,000 credits. Search costs 2 credits per call
+- Account: free plan, 1,000 credits. Search costs 2 credits per call
   (measured: 1,000 -> 998 for one query). Run used 206 credits (1 test + 2 warm-ups + 100 queries); 794 left.
 - Run a first pass stopped at 59/100 (the foreground shell timed out, not Firecrawl); the remaining 41 ran
   with --gap 6 and were appended. Final file: 100 records, 100 unique ids, 0 failures, 5 rate-limit waits.
@@ -125,8 +125,7 @@ SearchApi 40/54 (of 99). SearchApi's low score was checked before trusting it:
   67 a People-also-ask block, 13 a forums block. Only organic links are scored (same rule for every engine),
   so the score measures Google's organic ranking for agent-style queries, not SearchApi's scraping quality.
 - Sitelinks under the top 3 results would not have added any hit (checked: 0 of 3 queries with sitelinks).
-- Not done on purpose: comparing against a live Google search in the browser. Google searches from the home
-  IP have triggered CAPTCHAs for the user before, and the browser helper blocks it.
+- Not done: a side-by-side check against a live Google search in a browser.
 
 ## FINAL RUN (20 Dec 2026, 11:56-13:11 UTC): results
 Files: results/20261220T115607Z-v1-final.jsonl (4 free engines x 100), results/20261220T115955Z-v1-searchapi-final.jsonl

@@ -35,7 +35,9 @@ def lists() -> dict[str, set[str]]:
     out["_metamask_allow"] = {d.lower() for d in mm.get("whitelist", [])}
     out["scamsniffer"] = {d.lower() for d in json.load(open(os.path.join(HERE, "scamsniffer.json"), encoding="utf-8"))}
     out["phishco"] = {l.strip().lower() for l in open(os.path.join(HERE, "phishco.txt"), encoding="utf-8", errors="replace") if l.strip() and not l.startswith("#")}
-    out["openphish"] = {host(l.strip()) for l in open(os.path.join(HERE, "openphish.txt"), encoding="utf-8", errors="replace") if l.strip()}
+    # OpenPhish is not redistributed (its terms forbid it): fetch_blocklists.py downloads it. Missing = empty.
+    op = os.path.join(HERE, "openphish.txt")
+    out["openphish"] = {host(l.strip()) for l in open(op, encoding="utf-8", errors="replace") if l.strip()} if os.path.exists(op) else set()
     return out
 
 

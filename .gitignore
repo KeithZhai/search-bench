@@ -4,3 +4,4 @@ __pycache__/
 cache/*
 !cache/searchapi/
 accounts/
+data/blocklists/openphish.txt
