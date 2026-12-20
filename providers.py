@@ -23,6 +23,20 @@ PAID = {"searchapi"}  # every call spends a credit: no warm-up, no automatic ret
 _META = threading.local()
 
 
+def _load_env(path: str = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")) -> None:
+    """Read KEY=value lines from the project's .env (gitignored). Real environment variables win."""
+    if not os.path.exists(path):
+        return
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+_load_env()
+
+
 def last_meta() -> dict:
     """Extra facts about this thread's last provider call (set by providers that need it)."""
     return getattr(_META, "d", {})
@@ -109,8 +123,11 @@ def keenable(q: str, k: int = 10) -> list[dict]:
 
 
 def firecrawl(q: str, k: int = 10) -> list[dict]:
+    # Free account key if set (1,000 credits; search = 2 credits per 10 results), else the keyless tier.
+    key = os.environ.get("FIRECRAWL_API_KEY")
+    auth = {"Authorization": f"Bearer {key}"} if key else {}
     r = requests.post("https://api.firecrawl.dev/v2/search", json={"query": q, "limit": k}, timeout=60,
-                      headers={**UA, "Content-Type": "application/json"})
+                      headers={**UA, "Content-Type": "application/json", **auth})
     if r.status_code >= 400:
         _raise_http(r)
     d = r.json().get("data") or {}
