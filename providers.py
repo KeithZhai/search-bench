@@ -153,7 +153,7 @@ def tinyfish(q: str, k: int = 10) -> list[dict]:
     key = os.environ.get("TINYFISH_API_KEY")
     if not key:
         raise ProviderError("TINYFISH_API_KEY not set")
-    r = requests.get("https://api.search.tinyfish.ai", params={"query": q}, timeout=TIMEOUT,
+    r = requests.get("https://api.search.tinyfish.ai", params={"query": q, "location": "SG", "language": "en"}, timeout=TIMEOUT,
                      headers={**UA, "X-API-Key": key, "X-TF-Client-Name": "search-bench", "Accept": "application/json"})
     if r.status_code >= 400:
         _raise_http(r)
